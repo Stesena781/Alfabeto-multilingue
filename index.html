@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alfabeto multilíngue - Teresa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --panel:#171a2b; --key:#20264a; --text:#e6e8f5; --muted:#a4abd6; --accent:#8b5cf6; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+    body{margin:0; font:600 17px/1.5 "Baloo 2", system-ui, -apple-system, Segoe UI, Roboto; color:var(--text); background:radial-gradient(1200px 600px at 10% -10%, #1a1f3f, #0f1220 60%)}
+    body[data-theme="light"]{ --panel:#ffffff; --key:#eef1ff; --text:#1f233b; --muted:#5a5f86; --accent:#6d4aff; background:radial-gradient(1200px 600px at 10% -10%, #ffffff, #eef2ff 70%)}
+
+    *{box-sizing:border-box}
+    .wrap{max-width:1200px;margin:0 auto;padding:22px}
+
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+    .card{background:var(--panel);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow)}
+    h1{font-size:24px;margin:0}
+    .top{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+    select,button.toggle{appearance:none;border:0;border-radius:14px;background:#252b55;color:#e6e8f5;padding:10px 12px;font-weight:800;cursor:pointer;box-shadow:var(--shadow)}
+    body[data-theme="light"] select, body[data-theme="light"] button.toggle{background:#e7e9ff;color:#1f233b}
+    select:focus,button.toggle:focus{outline:2px solid var(--accent)}
+
+    .toggles{display:flex;gap:10px;flex-wrap:wrap}
+    button.toggle[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),#6e41f2)}
+    body[data-theme="light"] button.toggle[aria-pressed="true"]{background:linear-gradient(135deg,#8b5cf6,#6e41f2); color:white}
+    button.toggle small{display:block;color:var(--muted);font-weight:600;line-height:1}
+
+    .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:12px}
+    @media (max-width:980px){.grid{grid-template-columns:repeat(5,1fr)}}
+    @media (max-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+    @media (max-width:540px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+    .key{position:relative; background:var(--key); border-radius:22px; padding:16px 14px; cursor:pointer; user-select:none; box-shadow:var(--shadow); transform:translateZ(0); transition:transform .08s ease, background .12s ease, box-shadow .2s ease, outline-color .12s ease}
+    .key::after{content:"";position:absolute;inset:0;border-radius:22px;opacity:.25;background:radial-gradient(80% 80% at 20% 10%, #fff, transparent 60%)}
+    .key.active{ transform:translateY(-3px) scale(1.02); outline:4px solid var(--col); box-shadow:0 16px 40px rgba(0,0,0,.45)}
+    .letter{font-size:40px; font-weight:800; letter-spacing:1px}
+    .emoji{font-size:34px}
+    .word{display:block; color:var(--muted); font-size:16px; margin-top:4px}
+
+    .piano{display:grid;grid-template-columns:repeat(var(--count,26),1fr);gap:6px;margin-top:18px}
+    .pkey{height:38px;border-radius:12px;background:#1e2346;box-shadow:var(--shadow);transition:all .08s ease}
+    body[data-theme="light"] .pkey{background:#dfe4ff}
+    .pkey.active{transform:translateY(-2px);background:var(--col)}
+
+    .footer{opacity:.8;font-size:13px;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="top card" style="flex:1">
+        <h1>Alfabeto multilíngue - Teresa</h1>
+        <div style="display:flex; gap:12px; margin-left:auto; flex-wrap:wrap">
+          <label>
+            <small>Conteúdo</small><br/>
+            <select id="mode">
+              <option value="alphabet">Alfabeto</option>
+              <option value="numbers">Números</option>
+            </select>
+          </label>
+          <label>
+            <small>Idioma</small><br/>
+            <select id="lang">
+              <option value="pt-BR">Português (Brasil)</option>
+              <option value="en-US">English</option>
+              <option value="es-ES">Español</option>
+              <option value="fr-FR">Français</option>
+            </select>
+          </label>
+          <label>
+            <small>Tema</small><br/>
+            <select id="theme">
+              <option value="dark">Escuro</option>
+              <option value="light">Claro</option>
+            </select>
+          </label>
+          <label>
+            <small>Paleta de cores</small><br/>
+            <select id="palette">
+              <option value="rainbow">Arco íris</option>
+              <option value="candy">Candy (pastel)</option>
+              <option value="ocean">Ocean</option>
+              <option value="sunset">Sunset</option>
+              <option value="violeta">Violeta</option>
+            </select>
+          </label>
+          <label>
+            <small>Velocidade da voz</small><br/>
+            <select id="rate">
+              <option value="0.7">Lento</option>
+              <option value="0.85" selected>Confortável</option>
+              <option value="1.0">Normal</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="card toggles">
+        <button class="toggle" id="tSpeak" aria-pressed="true">Voz<br/><small>Falar</small></button>
+        <button class="toggle" id="tWord" aria-pressed="false">Falar palavra<br/><small>apenas no Alfabeto</small></button>
+        <button class="toggle" id="tMusic" aria-pressed="true">Som<br/><small>Tecla tipo piano</small></button>
+        <button class="toggle" id="tCalm" aria-pressed="false">Modo Calmo<br/><small>Menos estímulos</small></button>
+      </div>
+    </header>
+
+    <div id="grid" class="grid"></div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+        <strong id="kbdTitle">Teclado (A–Z)</strong>
+        <small>Dica: toque! Cada botão acende numa cor diferente.</small>
+      </div>
+      <div id="piano" class="piano" aria-hidden="true"></div>
+    </div>
+
+    <div class="footer">
+      Feito para prática lúdica de sons/letras e números. Use com orientação profissional quando aplicável.
+    </div>
+  </div>
+
+<script>
+(function(){
+  // Dados base
+  const letters = Array.from({length:26}, (_,i)=>String.fromCharCode(65+i));
+  const digits  = Array.from({length:10}, (_,i)=>String(i));
+
+  // Vocabulário + emoji por idioma (alfabeto)
+  const assetsAlpha = {
+    'en-US': [
+      ['Apple','🍎'],['Bee','🐝'],['Cat','🐱'],['Dog','🐶'],['Elephant','🐘'],['Fish','🐟'],['Grapes','🍇'],['House','🏠'],['Ice cream','🍦'],['Juice','🧃'],['Kite','🪁'],['Lion','🦁'],['Monkey','🐒'],['Nose','👃'],['Orange','🍊'],['Pizza','🍕'],['Queen','👑'],['Rainbow','🌈'],['Sun','☀️'],['Tree','🌳'],['Umbrella','☂️'],['Violin','🎻'],['Whale','🐋'],['Xylophone','🎹'],['Yo-yo','🪀'],['Zebra','🦓']
+    ],
+    'pt-BR': [
+      ['Abelha','🐝'],['Bola','⚽️'],['Casa','🏠'],['Dado','🎲'],['Elefante','🐘'],['Flor','🌸'],['Gato','🐱'],['Helicóptero','🚁'],['Ímã','🧲'],['Jacaré','🐊'],['Kiwi','🥝'],['Leão','🦁'],['Macaco','🐒'],['Navio','🚢'],['Óculos','👓'],['Pizza','🍕'],['Queijo','🧀'],['Rato','🐭'],['Sol','☀️'],['Tartaruga','🐢'],['Uva','🍇'],['Violino','🎻'],['Waffle','🧇'],['Xícara','☕️'],['Yakisoba','🍜'],['Zebra','🦓']
+    ],
+    'es-ES': [
+      ['Abeja','🐝'],['Barco','🚢'],['Casa','🏠'],['Dado','🎲'],['Elefante','🐘'],['Flor','🌸'],['Gato','🐱'],['Helado','🍦'],['Imán','🧲'],['Jirafa','🦒'],['Kiwi','🥝'],['León','🦁'],['Mono','🐒'],['Nariz','👃'],['Oso','🐻'],['Pizza','🍕'],['Queso','🧀'],['Ratón','🐭'],['Sol','☀️'],['Tren','🚆'],['Uvas','🍇'],['Violín','🎻'],['Waffle','🧇'],['Xilófono','🎹'],['Yate','⛵'],['Cebra','🦓']
+    ],
+    'fr-FR': [
+      ['Abeille','🐝'],['Ballon','⚽️'],['Chat','🐱'],['Dauphin','🐬'],['Éléphant','🐘'],['Fleur','🌸'],['Grenouille','🐸'],['Hélicoptère','🚁'],['Île','🏝️'],['Jardin','🌼'],['Kiwi','🥝'],['Lion','🦁'],['Maison','🏠'],['Nez','👃'],['Orange','🍊'],['Pomme','🍎'],['Quiche','🥧'],['Roi','👑'],['Soleil','☀️'],['Tortue','🐢'],['Uniforme','🎽'],['Violon','🎻'],['Wagon','🚃'],['Xylophone','🎹'],['Yaourt','🥛'],['Zèbre','🦓']
+    ]
+  };
+
+  // Nomes das letras (fala)
+  const letterNames = {
+    'pt-BR': ["A","Bê","Cê","Dê","Ê","Éfe","Gê","Agá","I","Jota","Cá","Éle","Ême","Êne","Ó","Pê","Quê","Érre","Ésse","Tê","U","Vê","Dáblio","Xis","Ípsilon","Zê"],
+    'en-US': ["A","Bee","Cee","Dee","Ee","Eff","Jee","Aitch","Eye","Jay","Kay","Ell","Em","En","Oh","Pee","Cue","Ar","Ess","Tee","You","Vee","Double U","Ex","Why","Zee"],
+    'es-ES': ["a","be","ce","de","e","efe","ge","hache","i","jota","ka","ele","eme","ene","o","pe","cu","erre","ese","te","u","uve","doble u","equis","i griega","zeta"],
+    'fr-FR': ["a","bé","cé","dé","é","effe","gé","ache","i","jé","ka","elle","emme","enne","o","pé","ku","erre","esse","té","u","vé","double vé","iks","i grec","zède"]
+  };
+
+  // Nomes dos números (fala)
+  const numberNames = {
+    'pt-BR': ["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove"],
+    'en-US': ["zero","one","two","three","four","five","six","seven","eight","nine"],
+    'es-ES': ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"],
+    'fr-FR': ["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf"]
+  };
+  const assetsNums = {
+    'pt-BR': [['Zero','0️⃣'],['Um','1️⃣'],['Dois','2️⃣'],['Três','3️⃣'],['Quatro','4️⃣'],['Cinco','5️⃣'],['Seis','6️⃣'],['Sete','7️⃣'],['Oito','8️⃣'],['Nove','9️⃣']],
+    'en-US': [['Zero','0️⃣'],['One','1️⃣'],['Two','2️⃣'],['Three','3️⃣'],['Four','4️⃣'],['Five','5️⃣'],['Six','6️⃣'],['Seven','7️⃣'],['Eight','8️⃣'],['Nine','9️⃣']],
+    'es-ES': [['Cero','0️⃣'],['Uno','1️⃣'],['Dos','2️⃣'],['Tres','3️⃣'],['Cuatro','4️⃣'],['Cinco','5️⃣'],['Seis','6️⃣'],['Siete','7️⃣'],['Ocho','8️⃣'],['Nueve','9️⃣']],
+    'fr-FR': [['Zéro','0️⃣'],['Un','1️⃣'],['Deux','2️⃣'],['Trois','3️⃣'],['Quatre','4️⃣'],['Cinq','5️⃣'],['Six','6️⃣'],['Sept','7️⃣'],['Huit','8️⃣'],['Neuf','9️⃣']]
+  };
+
+  // Paletas dinâmicas (tamanho variável)
+  function fullSpectrum(n, sat=80, light=55){return Array.from({length:n},(_,i)=>`hsl(${(i*360/n)%360} ${sat}% ${light}%)`)}
+  function sweep(n, startDeg, rangeDeg, sat=70, light=55){return Array.from({length:n},(_,i)=>`hsl(${(startDeg + (i/(n-1))*rangeDeg)%360} ${sat}% ${light}%)`)}
+  const PALETTES = {
+    rainbow: (n)=> fullSpectrum(n,80,55),
+    candy:   (n)=> fullSpectrum(n,60,78),
+    ocean:   (n)=> sweep(n,170, 60, 65, 50),
+    sunset:  (n)=> sweep(n,340, 90, 75, 55),
+    violeta: (n)=> sweep(n,260, 50, 70, 60)
+  };
+
+  const STORAGE_KEY = 'alpha_mvp_settings_v3';
+  let settings = { mode:'alphabet', speak:true, sayWord:false, music:true, calm:false, lang:'pt-BR', theme:'dark', palette:'rainbow', rate:0.85 };
+  try{ const s = JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); settings = {...settings, ...s}; }catch{}
+
+  const $ = (sel)=>document.querySelector(sel);
+  const grid = $('#grid');
+  const piano = $('#piano');
+
+  function getSet(){ return settings.mode==='alphabet' ? (assetsAlpha[settings.lang]||assetsAlpha['en-US']) : (assetsNums[settings.lang]||assetsNums['en-US']); }
+  function getLabels(){ return settings.mode==='alphabet' ? letters : digits; }
+  function getColors(){ const n = getLabels().length; const fn = PALETTES[settings.palette] || PALETTES.rainbow; return fn(n); }
+
+  function applyTheme(){
+    document.body.setAttribute('data-theme', settings.theme);
+    const bgDark = 'radial-gradient(1200px 600px at 10% -10%, #1a1f3f, #0f1220 60%)';
+    const bgLight = 'radial-gradient(1200px 600px at 10% -10%, #ffffff, #eef2ff 70%)';
+    const calmDark = '#0d1026';
+    const calmLight = '#f6f7ff';
+    document.body.style.transition = 'background .25s ease';
+    document.body.style.background = settings.calm ? (settings.theme==='light'?calmLight:calmDark) : (settings.theme==='light'?bgLight:bgDark);
+  }
+
+  // Monta a UI
+  function render(){
+    grid.innerHTML = '';
+    piano.innerHTML = '';
+    const set = getSet();
+    const labels = getLabels();
+    const colors = getColors();
+    piano.style.setProperty('--count', String(labels.length));
+    $('#kbdTitle').textContent = settings.mode==='alphabet' ? 'Teclado (A–Z)' : 'Teclado (0–9)';
+
+    labels.forEach((label,i)=>{
+      const [w, em] = set[i];
+      // Bloco
+      const key = document.createElement('button');
+      key.className = 'key';
+      key.style.setProperty('--col', colors[i]);
+      key.setAttribute('aria-label', label);
+      key.innerHTML = `
+        <div class="letter" style="color:${colors[i]}">${label}</div>
+        <div class="emoji" aria-hidden="true">${em}</div>
+        <span class="word">${w}</span>
+      `;
+      key.addEventListener('click', ()=>trigger(i, key));
+      grid.appendChild(key);
+
+      // Tecla do "piano"
+      const p = document.createElement('div');
+      p.className = 'pkey';
+      p.style.setProperty('--col', colors[i]);
+      p.addEventListener('click', ()=>trigger(i, p));
+      piano.appendChild(p);
+    });
+  }
+
+  // Áudio (WebAudio)
+  let audioCtx = null;
+  function ensureCtx(){ if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+  function midiToFreq(m){ return 440 * Math.pow(2, (m-69)/12); }
+  function noteForIndex(i){ return 60 + (i%24); }
+  function playNote(i){
+    ensureCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = midiToFreq(noteForIndex(i));
+    gain.gain.value = 0.0001;
+    osc.connect(gain).connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    gain.gain.exponentialRampToValueAtTime(0.42, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+    osc.start();
+    osc.stop(now + 0.34);
+  }
+
+  // Fala
+  let voices = [];
+  function refreshVoices(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+  refreshVoices();
+  if(window.speechSynthesis){ window.speechSynthesis.onvoiceschanged = refreshVoices; }
+
+  function speak(text, lang){
+    if(!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    const v = voices.find(v=> v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+    if(v) u.voice = v;
+    const effectiveRate = (settings.rate||0.85) * (settings.calm ? 0.9 : 1);
+    u.rate = Math.max(0.5, Math.min(1.2, effectiveRate));
+    u.pitch = 1.0;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+
+  function unitToSpeak(i){
+    if(settings.mode==='alphabet'){
+      const names = letterNames[settings.lang] || letterNames['en-US'];
+      return names[i] || '';
+    } else {
+      const nums = numberNames[settings.lang] || numberNames['en-US'];
+      return nums[i] || '';
+    }
+  }
+
+  // Interação
+  let lock = false;
+  function trigger(i, el){
+    if(lock) return; lock = true; setTimeout(()=>lock=false, 90);
+    el.classList.add('active');
+    const pkey = piano.children[i]; if(pkey) pkey.classList.add('active');
+    setTimeout(()=>{ el.classList.remove('active'); if(pkey) pkey.classList.remove('active'); }, 210);
+
+    if(settings.music) playNote(i);
+
+    if(settings.speak){
+      const set = getSet();
+      const w = set[i][0];
+      let text;
+      if(settings.mode==='alphabet'){
+        text = settings.sayWord ? `${unitToSpeak(i)} de ${w}` : unitToSpeak(i);
+      } else {
+        text = unitToSpeak(i); // números: apenas o número
+      }
+      speak(text, settings.lang);
+    }
+  }
+
+  // Controles
+  function bindControls(){
+    const tSpeak = document.getElementById('tSpeak');
+    const tWord = document.getElementById('tWord');
+    const tMusic = document.getElementById('tMusic');
+    const tCalm = document.getElementById('tCalm');
+    const langSel = document.getElementById('lang');
+    const themeSel = document.getElementById('theme');
+    const paletteSel = document.getElementById('palette');
+    const rateSel = document.getElementById('rate');
+    const modeSel = document.getElementById('mode');
+
+    const setPressed=(btn,val)=>{ btn.setAttribute('aria-pressed', String(val)); };
+    const save=()=>localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+
+    tSpeak.addEventListener('click',()=>{ settings.speak = !settings.speak; setPressed(tSpeak, settings.speak); save(); });
+    tWord.addEventListener('click',()=>{ settings.sayWord = !settings.sayWord; setPressed(tWord, settings.sayWord); save(); });
+    tMusic.addEventListener('click',()=>{ settings.music = !settings.music; setPressed(tMusic, settings.music); save(); });
+    tCalm.addEventListener('click',()=>{ settings.calm = !settings.calm; setPressed(tCalm, settings.calm); applyTheme(); save(); });
+
+    langSel.value = settings.lang;
+    themeSel.value = settings.theme;
+    paletteSel.value = settings.palette;
+    rateSel.value = String(settings.rate||0.85);
+    modeSel.value = settings.mode;
+
+    langSel.addEventListener('change', ()=>{ settings.lang = langSel.value; render(); save(); });
+    themeSel.addEventListener('change', ()=>{ settings.theme = themeSel.value; applyTheme(); save(); });
+    paletteSel.addEventListener('change', ()=>{ settings.palette = paletteSel.value; render(); save(); });
+    rateSel.addEventListener('change', ()=>{ settings.rate = parseFloat(rateSel.value)||0.85; save(); });
+    modeSel.addEventListener('change', ()=>{ settings.mode = modeSel.value; render(); save(); });
+  }
+
+  bindControls();
+  applyTheme();
+  render();
+})();
+</script>
+</body>
+</html>
